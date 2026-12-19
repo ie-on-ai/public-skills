@@ -1,0 +1,19 @@
+{
+  "citations": [
+    "checking-a-warpage-model",
+    "cutting-runs-with-simulation",
+    "ranking-pipe-spacings",
+    "reading-an-equipment-signal",
+    "testing-a-floor-heating-model",
+    "testing-an-equipment-finding",
+    "which-or-problem"
+  ],
+  "dates": [
+    "simulation/en/guides/choosing-a-simulation-approach/cautions.md:2026-02-03",
+    "simulation/en/guides/choosing-a-simulation-approach/classes.md:2026-02-03",
+    "simulation/en/guides/reviewing-fea-claims/cautions.md:2026-02-03",
+    "simulation/ko/guides/choosing-a-simulation-approach/cautions.md:2026-02-03",
+    "simulation/ko/guides/choosing-a-simulation-approach/classes.md:2026-02-03",
+    "simulation/ko/guides/reviewing-fea-claims/cautions.md:2026-02-03"
+  ]
+}

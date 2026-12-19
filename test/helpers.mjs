@@ -36,7 +36,11 @@ export function fixtureRepo() {
   const root = tmp('public-skills-repo-');
   write(root, 'CONTENT-LICENSE.md', 'License text\n');
   for (const lang of ['en', 'ko']) {
-    write(root, `production/${lang}/SKILL.md`, `---\nname: ie-on-ai-production\ndescription: "Use when x"\n---\n\n# Area ${lang}\n`);
+    write(
+      root,
+      `production/${lang}/SKILL.md`,
+      `${FM('ie-on-ai-production')}# Area ${lang}\n\n- [g1](guides/g1/GUIDE.md)\n- [g2](guides/g2/GUIDE.md)\n`,
+    );
     write(root, `production/${lang}/guides/g1/GUIDE.md`, `${FM('g1')}# G1\n`);
     write(root, `production/${lang}/guides/g2/GUIDE.md`, `${FM('g2')}# G2\n`);
     write(root, `production/${lang}/guides/g2/refs/a.md`, '# A\n');
