@@ -18,7 +18,7 @@ The written home of the IE on AI area skills. The same files are served at ie-on
 | `choosing-a-simulation-approach` | simulation | as published, not yet reviewed here |
 | `cutting-runs-with-simulation` | simulation | as published, not yet reviewed here |
 | `ranking-pipe-spacings` | simulation | as published, not yet reviewed here |
-| `reviewing-fea-claims` | simulation | as published, not yet reviewed here |
+| `reviewing-fea-claims` | simulation | reviewed 2026-12-20; trial record in simulation/tests/reviewing-fea-claims/ |
 | `testing-a-floor-heating-model` | simulation | as published, not yet reviewed here |
 | `five-questions-equipment` | equipment | as published, not yet reviewed here |
 | `reading-an-equipment-signal` | equipment | as published, not yet reviewed here |
