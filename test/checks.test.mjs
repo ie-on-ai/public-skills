@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
 import os from 'node:os';
+import { join } from 'node:path';
 import {
   HAND_WRITTEN,
   citationProblems,
@@ -10,8 +12,9 @@ import {
   handWrittenProblems,
   routerProblems,
   scanProblems,
+  trialProblems,
 } from '../scripts/lib/checks.mjs';
-import { fixtureRepo, read, write } from './helpers.mjs';
+import { fixtureRepo, read, sha256, write } from './helpers.mjs';
 
 test('a stray file in a skill folder', () => {
   const r = fixtureRepo();
@@ -144,5 +147,82 @@ test('frontmatter problems carry the file path', () => {
   );
   assert.deepEqual(frontmatterProblems(r), [
     'production/en/guides/g1/GUIDE.md: name does not match slug: wrong-name != g1',
+  ]);
+});
+
+// A clean trial record for guide g2 (GUIDE.md and the companion refs/a.md).
+function trialRepo() {
+  const r = fixtureRepo();
+  const dir = 'production/tests/g2';
+  write(r, `${dir}/fixture-1.md`, '# Fixture\n');
+  write(r, `${dir}/answer-key-1.md`, '# Key\n');
+  writeResults(r, [
+    ['GUIDE.md', read(r, 'production/en/guides/g2/GUIDE.md')],
+    ['refs/a.md', read(r, 'production/en/guides/g2/refs/a.md')],
+  ]);
+  return r;
+}
+
+function writeResults(r, files) {
+  const lines = files.map(([file, text]) => `Trialled text: ${file} sha256 ${sha256(text)}`);
+  write(r, 'production/tests/g2/RESULTS.md', `# Results\n\n${lines.join('\n')}\n`);
+}
+
+test('a clean trial record, and a guide with no tests folder', () => {
+  const r = trialRepo();
+  assert.deepEqual(trialProblems(r), []);
+  assert.deepEqual(trialProblems(fixtureRepo()), []);
+});
+
+test('a trial folder with no guide', () => {
+  const r = trialRepo();
+  write(r, 'production/tests/g9/fixture-1.md', 'x\n');
+  write(r, 'production/tests/g9/answer-key-1.md', 'x\n');
+  write(r, 'production/tests/g9/RESULTS.md', '# Results\n');
+  assert.deepEqual(trialProblems(r), ['no such guide: production/tests/g9']);
+});
+
+test('a trial folder with no RESULTS.md', () => {
+  const r = trialRepo();
+  rmSync(join(r, 'production/tests/g2/RESULTS.md'));
+  assert.deepEqual(trialProblems(r), ['missing RESULTS.md: production/tests/g2']);
+});
+
+test('a trial folder with no fixture', () => {
+  const r = trialRepo();
+  rmSync(join(r, 'production/tests/g2/fixture-1.md'));
+  assert.deepEqual(trialProblems(r), ['no fixture: production/tests/g2']);
+});
+
+test('a trial folder with no answer key', () => {
+  const r = trialRepo();
+  rmSync(join(r, 'production/tests/g2/answer-key-1.md'));
+  assert.deepEqual(trialProblems(r), ['no answer key: production/tests/g2']);
+});
+
+test('RESULTS.md with no hash for a companion', () => {
+  const r = trialRepo();
+  writeResults(r, [['GUIDE.md', read(r, 'production/en/guides/g2/GUIDE.md')]]);
+  assert.deepEqual(trialProblems(r), [
+    'no trialled hash for refs/a.md: production/tests/g2/RESULTS.md',
+  ]);
+});
+
+test('RESULTS.md with no hash for GUIDE.md', () => {
+  const r = trialRepo();
+  writeResults(r, [['refs/a.md', read(r, 'production/en/guides/g2/refs/a.md')]]);
+  assert.deepEqual(trialProblems(r), ['no trialled hash for GUIDE.md: production/tests/g2/RESULTS.md']);
+});
+
+test('a guide changed after its trial', () => {
+  const r = trialRepo();
+  write(r, 'production/en/guides/g2/refs/a.md', '# A, edited\n');
+  assert.deepEqual(trialProblems(r), [
+    'trialled text differs from production/en/guides/g2/refs/a.md: run the trial again',
+  ]);
+  write(r, 'production/en/guides/g2/GUIDE.md', `${read(r, 'production/en/guides/g2/GUIDE.md')}more\n`);
+  assert.deepEqual(trialProblems(r), [
+    'trialled text differs from production/en/guides/g2/GUIDE.md: run the trial again',
+    'trialled text differs from production/en/guides/g2/refs/a.md: run the trial again',
   ]);
 });

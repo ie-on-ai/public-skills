@@ -9,6 +9,7 @@ import {
   handWrittenProblems,
   routerProblems,
   scanProblems,
+  trialProblems,
 } from './lib/checks.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,6 +26,7 @@ const checks = [
   ['scan', () => scanProblems(ROOT)],
   ['dates', () => dateProblems(ROOT, gaps)],
   ['citations', () => citationProblems(ROOT, gaps)],
+  ['trials', () => trialProblems(ROOT)],
 ];
 
 let failed = false;

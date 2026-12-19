@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import os from 'node:os';
 import { join, posix } from 'node:path';
@@ -310,6 +311,56 @@ export function citationProblems(root, gaps = { citations: [] }) {
   }
   for (const slug of gapList) {
     if (!unresolvedSlugs.has(slug)) out.push(`stale gap: ${slug}`);
+  }
+  return out;
+}
+
+const TRIALLED = /^Trialled text: (\S+) sha256 ([0-9a-f]{64})\s*$/;
+
+// Every <area>/tests/<slug>/ folder is the record of one guide's trial: fixtures, answer
+// keys, and a RESULTS.md that names the exact text that was trialled.
+export function trialProblems(root) {
+  const out = [];
+  for (const area of presentAreas(root)) {
+    const testsDir = join(root, area, 'tests');
+    if (!existsSync(testsDir)) continue;
+    const slugs = readdirSync(testsDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name)
+      .sort(byCodeUnit);
+    for (const slug of slugs) {
+      const where = `${area}/tests/${slug}`;
+      const dir = join(testsDir, slug);
+      const guideRel = `${area}/en/guides/${slug}`;
+      const guideDir = join(root, guideRel);
+      const hasGuide = existsSync(join(guideDir, 'GUIDE.md'));
+      if (!hasGuide) out.push(`no such guide: ${where}`);
+      const names = readdirSync(dir);
+      const resultsFile = join(dir, 'RESULTS.md');
+      const hasResults = existsSync(resultsFile);
+      if (!hasResults) out.push(`missing RESULTS.md: ${where}`);
+      if (!names.some((n) => /^fixture.*\.md$/.test(n))) out.push(`no fixture: ${where}`);
+      if (!names.some((n) => /^answer-key.*\.md$/.test(n))) out.push(`no answer key: ${where}`);
+      if (!hasGuide || !hasResults) continue;
+      const trialled = new Map();
+      for (const line of readFileSync(resultsFile, 'utf8').split('\n')) {
+        const m = line.match(TRIALLED);
+        if (m) trialled.set(m[1], m[2]);
+      }
+      const files = ['GUIDE.md', ...listFiles(guideDir).filter((f) => f !== 'GUIDE.md')];
+      for (const file of files) {
+        if (!trialled.has(file)) {
+          out.push(`no trialled hash for ${file}: ${where}/RESULTS.md`);
+          continue;
+        }
+        const actual = createHash('sha256')
+          .update(readFileSync(join(guideDir, file)))
+          .digest('hex');
+        if (actual !== trialled.get(file)) {
+          out.push(`trialled text differs from ${guideRel}/${file}: run the trial again`);
+        }
+      }
+    }
   }
   return out;
 }

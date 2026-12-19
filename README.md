@@ -33,6 +33,7 @@ The written home of the IE on AI area skills. The same files are served at ie-on
 <area>/<lang>/SKILL.md                      the area skill
 <area>/<lang>/guides/<guide>/GUIDE.md       one guide, with its frontmatter
 <area>/<lang>/guides/<guide>/<companion>.md  files the guide points to
+<area>/tests/<guide>/   fixtures, answer keys and the result table of the guide's trial
 CONTENT-LICENSE.md                          the license of the text
 hashes.json                                 sha256 of every file the build writes
 scripts/, test/                             the build and its tests
